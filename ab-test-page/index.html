@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluenta paywall A/B test</title>
+<meta name="claude:search" content="A two-tab portfolio case study page: one tab explains an A/B test, the other shows screenshots of a Power BI dashboard. The A/B tab covers an A/B test of a subscription paywall with customer reviews for the fictional language app Fluenta. It walks through hypothesis, sample size with a live slider, a sample ratio mismatch check by device, the z-test result with confidence intervals, guardrail metrics and the euro impact. Indigo and yellow branded, scrolling explainer in the style of an experiment write-up or analytics portfolio piece.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FAFAF7,#0E1116);--card:light-dark(#FFFFFF,#161A21);--ink:light-dark(#0E1116,#F2F3F5);--mut:light-dark(#5A6170,#9AA1AE);--line:light-dark(#E4E5E0,#262B34);--brand:light-dark(#3B3FE4,#8E91FF);--soft:light-dark(#E7E8FD,#1D1F4A);--sun:#F5A623;--good:light-dark(#1E7F4F,#4CC88A);--bad:light-dark(#C2362B,#FF7A6E);--grey:light-dark(#A3A9B5,#5A6170)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.6vw,36px);margin-bottom:14px}
+p{margin:0 0 12px;max-width:68ch;text-wrap:pretty}
+.w{max-width:1120px;margin:0 auto;padding:0 20px}
+section{padding:64px 0;border-top:1px solid var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.mut{color:var(--mut)}.small{font-size:14px}
+.scroll{overflow-x:auto}html{scroll-padding-top:64px}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:13px;padding:8px 10px;border-bottom:1.5px solid var(--ink)}
+td{padding:9px 10px;border-bottom:1px solid var(--line)}td.n,th.n{text-align:right}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--brand);color:#fff;padding:18px 0 0}
+.tabs{display:flex;gap:4px;margin-top:16px;border-bottom:1px solid rgba(255,255,255,.22)}
+.tabs a{color:#D6D8FF;text-decoration:none;font-weight:600;font-size:15px;padding:10px 16px;border-bottom:3px solid transparent;margin-bottom:-1px;min-height:44px;display:inline-flex;align-items:center}
+.tabs a[aria-selected=true]{color:#fff;border-bottom-color:var(--sun)}
+.tabs a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.bar{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;letter-spacing:-.02em}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center;padding:44px 0 56px}
+.hero h1{font-size:clamp(34px,5.2vw,54px);line-height:1.05}
+.hero p{color:#E3E4FF;font-size:18px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px}
+.kpi{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:clamp(22px,2.4vw,28px);white-space:nowrap;line-height:1.15;color:#fff}.kpi span{font-size:13px;color:#D6D8FF}
+.kpi.sun{background:var(--sun);border-color:var(--sun)}.kpi.sun b,.kpi.sun span{color:#0E1116}
+.phones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.phones>div{display:flex;flex-direction:column}.phones .ph{flex:1}
+.ph{background:#fff;color:#0E1116;border-radius:26px;padding:16px 14px 18px;border:6px solid #0E1116;font-size:13px;line-height:1.4}
+.ph .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#E7E8FD;color:#2A2DB0;margin-bottom:10px}
+.ph h3{font-size:17px;margin-bottom:8px}
+.ph .plan{border:1.5px solid #E4E5E0;border-radius:10px;padding:8px 10px;margin:6px 0;display:flex;justify-content:space-between}
+.ph .plan.on{border-color:#3B3FE4;background:#F3F3FE}
+.ph .btn{margin-top:10px;background:#3B3FE4;color:#fff;text-align:center;border-radius:10px;padding:10px;font-weight:600}
+.ph .rev{background:#FFF6E5;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:12px}
+.ph .rev b{color:#B97700}
+.res{margin-top:10px;font-size:13px;color:#E3E4FF;text-align:center}.res b{color:#fff;font-size:20px;display:block}
+.nav{display:flex;gap:6px;padding:10px 0 14px;white-space:nowrap}
+.nav a{color:#fff;text-decoration:none;font-size:14px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.12)}
+.nav a:hover{background:rgba(255,255,255,.24)}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top">
+<div class="w">
+<div class="bar"><svg width="30" height="30" viewBox="0 0 64 64" fill="#fff" aria-hidden="true"><path fill-rule="evenodd" d="M20 8H44A14 14 0 0 1 58 22V34A14 14 0 0 1 44 48H24L12 57V44.5A14 14 0 0 1 6 34V22A14 14 0 0 1 20 8ZM19.5 25.5A2.5 2.5 0 0 1 24.5 25.5V30.5A2.5 2.5 0 0 1 19.5 30.5ZM29.5 20.5A2.5 2.5 0 0 1 34.5 20.5V35.5A2.5 2.5 0 0 1 29.5 35.5ZM39.5 23.5A2.5 2.5 0 0 1 44.5 23.5V32.5A2.5 2.5 0 0 1 39.5 32.5Z"/></svg>fluenta <span style="font-weight:400;opacity:.75;font-size:15px">· Growth analytics</span></div>
+<div class="tabs" role="tablist" aria-label="Views"><a role="tab" href="#ab-test" id="t-ab">A/B test</a><a role="tab" href="#dashboard" id="t-dash">Dashboard</a></div>
+</div>
+</header>
+<main id="v-ab">
+<div class="top" style="padding-top:0">
+<div class="w">
+<div class="hero">
+<div>
+<p style="color:#D6D8FF;font-size:14px;margin-bottom:10px">A/B test <b>paywall_social_proof_v1</b> · 4 May – 14 June 2026 · by Adnan</p>
+<h1>The review paywall won more trials, but lost paying customers</h1>
+<p style="margin-top:16px">Adding customer reviews to the paywall lifted trial starts by 10%. Those extra trials paid far less often, so we recommend not launching it.</p>
+<div class="kpis">
+<div class="kpi"><b>+3.4 pts</b><span>Paywall → trial (significant)</span></div>
+<div class="kpi"><b>−8.1 pts</b><span>Trial → paid (significant)</span></div>
+<div class="kpi sun"><b>−€3,700</b><span>per month if launched (best guess)</span></div>
+</div>
+</div>
+<div>
+<div class="phones" role="img" aria-label="The two paywalls side by side: A is the current paywall with two plans and a start trial button; B is the same with a block of customer reviews added.">
+<div>
+<div class="ph"><span class="tag">A · Control</span><h3>Start speaking in 7 days</h3>
+<div class="plan on"><span>Yearly</span><b>€59.99</b></div><div class="plan"><span>Monthly</span><b>€9.99</b></div>
+<div class="btn">Start free trial</div></div>
+<div class="res"><b>35.2%</b>start a trial</div>
+</div>
+<div>
+<div class="ph"><span class="tag">B · Social proof</span><h3>Start speaking in 7 days</h3>
+<div class="rev"><b>★★★★★</b> 4.8 from 20,000 learners<br>“I ordered dinner in Italian after 3 weeks.”</div>
+<div class="plan on"><span>Yearly</span><b>€59.99</b></div><div class="plan"><span>Monthly</span><b>€9.99</b></div>
+<div class="btn">Start free trial</div></div>
+<div class="res"><b>38.6%</b>start a trial</div>
+</div>
+</div>
+<p style="color:#D6D8FF;margin:10px auto 0;text-align:center;font-size:13px">Illustrative paywall designs. Rates are from the test (iOS + web).</p>
+</div>
+</div>
+<nav class="nav scroll" aria-label="Sections"><a href="#setup">Setup</a><a href="#size">Sample size</a><a href="#srm">Split check</a><a href="#result">Result</a><a href="#guard">Guardrails</a><a href="#money">€ impact</a><a href="#decision">Decision</a><a href="#method">Method</a></nav>
+</div>
+</div>
+
+<style>
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+.lbl{font-size:13px;font-weight:600;color:var(--brand);margin-bottom:6px}
+.big{font-size:19px;font-weight:600;line-height:1.35}
+.quote{font-size:clamp(19px,2.2vw,23px);line-height:1.45;font-weight:500;border-radius:14px;background:var(--soft);padding:22px 24px;margin:18px 0 0;max-width:none}
+@media(max-width:820px){.g3{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="setup"><div class="w">
+<h2>What we tested, and how we'd judge it</h2>
+<p>Only 36% of people who see Fluenta's paywall start the free trial. It's the biggest leak in the funnel. The product team's idea: show reviews from real learners, so visitors trust the app enough to try it. Every user who reached the paywall during the test was randomly shown version A or B.</p>
+<p class="quote">“If we add customer reviews to the paywall, more users who see it will start a free trial, because seeing that other people use and like Fluenta increases their trust.”</p>
+<div class="g3">
+<div class="card"><div class="lbl">Primary metric</div><div class="big">Paywall view → trial start</div><p class="mut small" style="margin:6px 0 0">The one step the paywall directly changes. It decides win or lose.</p></div>
+<div class="card"><div class="lbl">Guardrail 1</div><div class="big">Trial → paid</div><p class="mut small" style="margin:6px 0 0">Must not get worse. More trials are worthless if they don't pay.</p></div>
+<div class="card"><div class="lbl">Guardrail 2</div><div class="big">Refund rate</div><p class="mut small" style="margin:6px 0 0">Must not get worse. Catches people who pay, regret and ask for money back.</p></div>
+</div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.ctl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 14px}
+.ctl input{flex:1;min-width:180px;accent-color:var(--brand);height:44px}
+.out{font-size:40px;font-weight:700;line-height:1.1;color:var(--brand)}
+.ok{display:inline-block;margin-top:8px;font-size:14px;font-weight:600;padding:4px 10px;border-radius:99px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="size"><div class="w">
+<h2>Did we have enough users to trust the result?</h2>
+<div class="two">
+<div>
+<p>Even two groups shown the <em>same</em> paywall never match exactly. Random noise creates small gaps. A real improvement only stands out if each group is big enough, and the smaller the improvement, the more users you need.</p>
+<p>With a 35.6% baseline, a 5% false-alarm risk and 80% power, the test needed about <b>4,000 users per group</b> to reliably detect +3 points. After the split check below, we analysed about <b>2,935 per group</b>, which is enough to detect roughly <b>+3.5 points or more</b>.</p>
+<div class="scroll"><table>
+<thead><tr><th>Improvement to detect</th><th class="n">Users per group</th></tr></thead>
+<tbody><tr><td>+1 point</td><td class="n">36,208</td></tr><tr><td>+2 points</td><td class="n">9,103</td></tr><tr><td>+3 points</td><td class="n">4,066</td></tr><tr><td>+5 points</td><td class="n">1,477</td></tr></tbody>
+</table></div>
+</div>
+<div class="card">
+<label for="mde" class="lbl" style="display:block">Try it: smallest improvement worth detecting</label>
+<div class="ctl"><input id="mde" type="range" min="1" max="8" step="0.5" value="3"><span id="mdeV" style="font-weight:600;min-width:5ch">+3.0 pts</span></div>
+<div class="mut small">Users needed in each group</div>
+<div class="out" id="need" aria-live="polite" aria-atomic="true"></div>
+<div id="fit" class="ok"></div>
+<p class="mut small" style="margin:12px 0 0">Baseline 35.6% · α = 5% · power = 80% · our test: ~2,935 per group</p>
+</div>
+</div>
+</div></section>
+
+<style>
+.rows{display:grid;gap:10px;margin-top:8px}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:15px}
+.track{position:relative;height:26px;background:var(--line);border-radius:6px;overflow:hidden}
+.fillc{position:absolute;inset:0 auto 0 0;background:var(--grey)}
+.half{position:absolute;top:-4px;bottom:-4px;left:50%;border-left:2px dashed var(--ink)}
+.pct{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.stamp{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px}
+.stamp div{flex:1 1 240px}
+</style>
+<section id="srm"><div class="w">
+<h2>The split wasn't fair, and Android was the reason</h2>
+<div class="two">
+<div>
+<p>The plan was 50/50, like a coin flip. Instead control got <b>52.3%</b> of users. A gap that size would happen by chance about once in 90,000 tests (p = 0.00001). This is a <b>sample ratio mismatch (SRM)</b>: a sign that the setup is broken, so the result can't be trusted yet.</p>
+<p>Splitting the ratio by device found the cause. iOS and web are balanced, but on Android the treatment group is missing about 380 users, most likely a bug that stopped the new paywall from loading or being logged.</p>
+<p><b>Fix:</b> analyse iOS + web only, where the split is clean (50.1%, p = 0.89), and rerun the test on Android after the bug is fixed.</p>
+</div>
+<div class="card">
+<div class="lbl">Share of users in control, by device</div>
+<div class="rows" id="srmRows"></div>
+<p class="mut small" style="margin:12px 0 0">Dashed line = the planned 50%. Bars show control's share.</p>
+</div>
+</div>
+</div></section>
+
+<style>
+.ci{position:relative;height:40px;margin:4px 0 2px}
+.ci .z{position:absolute;top:0;bottom:0;border-left:2px solid var(--ink)}
+.ci .span{position:absolute;top:15px;height:10px;border-radius:99px}
+.ci .pt{position:absolute;top:9px;width:22px;height:22px;margin-left:-11px;border-radius:50%;border:3px solid var(--card)}
+.cil{display:flex;justify-content:space-between;gap:10px;font-size:14px;flex-wrap:wrap}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px}
+.axa{position:relative;height:16px;font-size:12px;color:var(--mut);margin-top:4px}.axa span{position:absolute;transform:translateX(-50%)}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.vs div{border-radius:12px;padding:14px}
+.vs b{display:block;font-size:34px;line-height:1.1}
+</style>
+<section id="result"><div class="w">
+<h2>The reviews worked: 10% more people started a trial</h2>
+<div class="two">
+<div>
+<div class="vs">
+<div style="background:var(--line)"><span class="small mut">A · current paywall</span><b>35.2%</b><span class="small mut">1,034 of 2,941</span></div>
+<div style="background:var(--soft)"><span class="small" style="color:var(--brand)">B · with reviews</span><b style="color:var(--brand)">38.6%</b><span class="small mut">1,131 of 2,930</span></div>
+</div>
+<p>That's <b>+3.4 percentage points</b>, or +9.8% in relative terms. A two-proportion z-test gives <b>p = 0.006</b>: if the reviews did nothing, a gap this big would appear by luck less than 1% of the time.</p>
+<p>The 95% confidence interval puts the true lift between <b>+1.0 and +5.9 points</b>. The whole range is above zero, so B is very likely better at getting trials. The width shows how much uncertainty remains.</p>
+</div>
+<div class="card">
+<div class="lbl">Difference B − A, with 95% confidence interval (points)</div>
+<div id="ciBox"></div>
+<div class="axa" id="axis"></div>
+<p class="mut small" style="margin:12px 0 0">Dot = best estimate, bar = 95% range, black line = no difference.</p>
+</div>
+</div>
+</div></section>
+
+<style>
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.step{border-radius:14px;padding:18px;background:var(--card);border:1px solid var(--line)}
+.step .m{font-size:14px;color:var(--mut)}
+.step .d{font-size:30px;font-weight:700;line-height:1.15;margin:4px 0}
+.step.badc{border-color:var(--bad)}.step.badc .d{color:var(--bad)}
+.step.goodc .d{color:var(--good)}
+@media(max-width:820px){.flow{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="guard"><div class="w">
+<h2>But the guardrail caught a bad trade</h2>
+<p>The extra trials came from people who were less sure. They started the free trial, then cancelled before the first payment. B brought 97 more trials but 43 fewer paying customers.</p>
+<div class="flow">
+<div class="step goodc"><div class="m">Paywall → trial</div><div class="d">+3.4 pts</div><div class="small mut">35.2% → 38.6% · p = 0.006</div></div>
+<div class="step badc"><div class="m">Trial → paid · guardrail 1</div><div class="d">−8.1 pts</div><div class="small mut">49.8% → 41.7% · p = 0.0002 · fails</div></div>
+<div class="step"><div class="m">Refund rate · guardrail 2</div><div class="d">+0.9 pts</div><div class="small mut">2.3% → 3.2% · p = 0.35 · passes</div></div>
+</div>
+<p>What the business cares about is the whole journey: of everyone who saw the paywall, how many became paying customers? That end-to-end rate <b>fell from 17.5% to 16.1%</b> (−1.4 points, 95% CI −3.3 to +0.5). It's not statistically significant, but the best case is roughly zero and the likely case is a loss.</p>
+</div></section>
+
+<style>
+.money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.mo{border-radius:14px;padding:18px;background:var(--card);border:1px solid var(--line)}
+.mo b{display:block;font-size:32px;line-height:1.15;margin:4px 0}
+.mo.main{background:var(--sun);border-color:var(--sun);color:#0E1116}.mo.main .mut{color:#3D2A05}
+@media(max-width:820px){.money{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="money"><div class="w">
+<h2>Launching it would likely cost about €3,700 a month</h2>
+<p>About 6,140 people see the paywall each month, and a paying customer is worth roughly €43 over their lifetime. Applying the end-to-end change and its confidence range:</p>
+<div class="money">
+<div class="mo main"><span class="small mut">Best guess (−1.4 pts)</span><b>−€3,700</b><span class="small mut">≈ 86 fewer payers / month</span></div>
+<div class="mo"><span class="small mut">Worst case (−3.3 pts)</span><b style="color:var(--bad)">−€8,800</b><span class="small mut">≈ 203 fewer payers / month</span></div>
+<div class="mo"><span class="small mut">Best case (+0.5 pts)</span><b style="color:var(--good)">+€1,350</b><span class="small mut">≈ 31 more payers / month</span></div>
+</div>
+<p class="mut small" style="margin-top:12px">The possible loss is about six times larger than the possible gain.</p>
+</div></section>
+
+<style>
+.dec{background:var(--ink);color:var(--bg);border-radius:18px;padding:28px}
+.dec h2{color:var(--bg)}
+.dec ol{margin:12px 0 0;padding-left:22px;display:grid;gap:10px;max-width:72ch}
+.dec .v{display:inline-block;background:var(--sun);color:#0E1116;font-weight:700;padding:4px 12px;border-radius:99px;margin-bottom:14px}
+</style>
+<section id="decision"><div class="w">
+<div class="dec">
+<span class="v">Decision: don't launch</span>
+<h2>More trials, not more revenue</h2>
+<ol>
+<li><b>Keep the current paywall.</b> The review version adds trials but likely reduces paying customers.</li>
+<li><b>Fix the Android bug</b> that broke the 50/50 split, and include Android in any rerun.</li>
+<li><b>Test a version that sets clearer expectations,</b> for example reviews that mention what the paid plan includes, so the extra trials come from people who intend to pay.</li>
+<li><b>Next time, make paywall → paid the primary metric,</b> or at least the main guardrail from day one.</li>
+</ol>
+</div>
+</div></section>
+
+<style>
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.notes .card p{margin:0}
+footer{padding:28px 0 48px;color:var(--mut);font-size:14px}
+@media(max-width:820px){.notes{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="method"><div class="w">
+<h2>Method notes</h2>
+<div class="notes">
+<div class="card"><div class="lbl">Population</div><p class="small">Users who viewed the paywall between 4 May and 14 June 2026. Excluded before analysis: 11 internal test accounts, 141 users assigned to both variants, 17 users whose trial started before the paywall view (logging offset). Analysis on iOS + web: 2,941 control, 2,930 treatment.</p></div>
+<div class="card"><div class="lbl">Statistics</div><p class="small">Chi-square test against 50/50 for the split check (threshold p &lt; 0.01). Two-proportion z-tests and 95% Wald confidence intervals for all rates (threshold p &lt; 0.05). Trial → paid uses only trials whose 7 days ended before the 30 June cutoff.</p></div>
+<div class="card"><div class="lbl">€ impact</div><p class="small">≈ 6,140 paywall viewers per month (Jan–Jun average). Lifetime value ≈ €43 per payer: 73% monthly retention for monthly plans, annual plans assumed not to renew, minus about 4% refunds.</p></div>
+<div class="card"><div class="lbl">Limitations</div><p class="small">Results cover iOS and web only. Lifetime value is an estimate from two months of payment data. The test could reliably detect effects of about ±3.5 points; smaller true effects may not show as significant.</p></div>
+</div>
+</div></section>
+
+</main>
+
+<style>
+.dhero{background:var(--brand);color:#fff;padding:36px 0 44px}
+.dhero h1{font-size:clamp(32px,4.6vw,48px);line-height:1.05}
+.dhero p{color:#E3E4FF;font-size:18px;margin-top:14px}
+.shot{margin:0 0 28px}
+.shot figcaption{margin:0 0 10px}
+.shot figcaption b{display:block;font-size:20px;letter-spacing:-.01em}
+.shot img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#F1F1EE}
+.built{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:8px}
+.built .card b{display:block;font-size:26px;line-height:1.15;color:var(--brand)}
+@media(max-width:820px){.built{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main id="v-dash" hidden>
+<div class="dhero"><div class="w">
+<p style="color:#D6D8FF;font-size:14px;margin:0 0 10px">Power BI dashboard · H1 2026 · by Adnan</p>
+<h1>Where Fluenta loses users, and where its ad money works</h1>
+<p>Two report pages built in Power BI on the cleaned data: the growth funnel, and cost versus value per marketing channel.</p>
+</div></div>
+<section style="border-top:0"><div class="w">
+<figure class="shot">
+<figcaption><b>Growth overview</b><span class="mut small">KPIs, the funnel from signup to paid, step conversion rates and monthly trend. The paywall is the biggest leak: only 35.6% of viewers start a trial.</span></figcaption>
+<img src="dashboard_overview.png" alt="Power BI page Growth overview: five KPI cards (56K signups, 6K payers, 118K euros spend, 19.67 euros CAC, 181K euros revenue), a funnel from signups to payers with trials highlighted, four step conversion rates, and a monthly signups and payers chart." loading="lazy">
+</figure>
+<figure class="shot">
+<figcaption><b>Channel performance</b><span class="mut small">Paid CAC and ROAS, cost per customer and LTV ÷ CAC by channel with a break-even line, a channel table with conditional formatting, and monthly spend per channel.</span></figcaption>
+<img src="dashboard_channel.png" alt="Power BI page Channel performance: KPI cards, a bar chart showing TikTok CAC at 80.55 euros versus Google at 21.57, an LTV to CAC bar chart with a break-even line where only Google reaches 2.0, a channel table, and a line chart of spend per month by channel." loading="lazy">
+</figure>
+<h2 style="margin-top:12px">How it's built</h2>
+<div class="built">
+<div class="card"><b>Star schema</b><span class="small mut">3 fact tables (users, ad spend, payments) and 3 dimensions (date, channel, campaign)</span></div>
+<div class="card"><b>28 DAX measures</b><span class="small mut">Funnel rates, CTR, CPC, CPL, CAC, ROAS, LTV and LTV ÷ CAC, using CALCULATE and DIVIDE</span></div>
+<div class="card"><b>Synced slicers</b><span class="small mut">Month and channel filters that drive every visual on both pages</span></div>
+<div class="card"><b>Custom theme</b><span class="small mut">Fluenta brand colours, conditional formatting and takeaway titles</span></div>
+</div>
+<p class="mut small" style="margin-top:16px">Data prepared in Python and DuckDB, exported as model-ready tables. The .pbix file and a PDF export are in the project repository.</p>
+</div></section>
+</main>
+
+<footer><div class="w">Fluenta is a fictional company and all data is synthetic, built for a data-analytics portfolio project. Analysis in Python (pandas, statsmodels) and DuckDB.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const z=1.959964,zb=0.841621,p=0.356,have=2935;
+
+const views={'dashboard':'v-dash'};
+function route(){
+  const h=location.hash.slice(1),dash=h==='dashboard';
+  $('v-ab').hidden=dash;$('v-dash').hidden=!dash;
+  $('t-ab').setAttribute('aria-selected',String(!dash));$('t-dash').setAttribute('aria-selected',String(dash));
+  if(dash||h==='ab-test')window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+const sl=$('mde');
+function upd(){
+  const d=+sl.value/100,p2=p+d;
+  const n=Math.ceil((z+zb)**2*(p*(1-p)+p2*(1-p2))/d**2);
+  $('mdeV').textContent='+'+(+sl.value).toFixed(1)+' pts';
+  $('need').textContent=n.toLocaleString('en-US');
+  const ok=n<=have,f=$('fit');
+  f.textContent=ok?'Our test is big enough':'Our test is too small to see this';
+  f.style.background=ok?'var(--soft)':'var(--line)';
+  f.style.color=ok?'var(--brand)':'var(--bad)';
+}
+sl.addEventListener('input',upd);upd();
+
+const dev=[['iOS',50.6,'var(--grey)'],['Web',49.1,'var(--grey)'],['Android',56.0,'var(--bad)'],['Unknown',57.8,'var(--grey)'],['iOS + web',50.1,'var(--brand)']];
+$('srmRows').innerHTML=dev.map(([n,v,c])=>`<div class="row"><span>${n}</span><div class="track"><div class="fillc" style="width:${(v-40)/20*100}%;background:${c}"></div><div class="half"></div></div><span class="pct">${v.toFixed(1)}%</span></div>`).join('')+
+  '<div class="axis" style="margin-left:8.1em;margin-right:5.1em"><span>40%</span><span>50%</span><span>60%</span></div>';
+
+const lo=-14,hi=8,x=v=>(v-lo)/(hi-lo)*100;
+const ci=[['Paywall → trial (primary)',3.44,0.98,5.91,'var(--good)'],['Trial → paid (guardrail)',-8.07,-12.26,-3.88,'var(--bad)'],['Paywall → paid (end-to-end)',-1.40,-3.31,0.51,'var(--grey)']];
+$('ciBox').innerHTML=ci.map(([n,e,a,b,c])=>`<div style="margin-top:14px"><div class="cil"><span>${n}</span><b>${e>0?'+':''}${e.toFixed(1)} <span class="mut" style="font-weight:400">(${a>0?'+':''}${a.toFixed(1)} to ${b>0?'+':''}${b.toFixed(1)})</span></b></div><div class="ci"><div class="z" style="left:${x(0)}%"></div><div class="span" style="left:${x(a)}%;width:${x(b)-x(a)}%;background:${c};opacity:.45"></div><div class="pt" style="left:${x(e)}%;background:${c}"></div></div></div>`).join('');
+$('axis').innerHTML=[-12,-8,-4,0,4,8].map(v=>`<span style="left:${Math.min(x(v),97)}%">${v>0?'+':''}${v}</span>`).join('');
+}
+</script>
+</body>
+</html>

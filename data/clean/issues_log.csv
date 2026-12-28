@@ -1,0 +1,31 @@
+id,table,column,issue,rows_affected,fix
+1,campaigns,channel,Same channel written several ways,9,map to Google / Meta / TikTok / YouTube / Influencer / Email
+2,ad_spend_daily,(all),Exact duplicate rows,10,drop_duplicates()
+3,ad_spend_daily,spend,Spend missing although clicks were recorded,29,"impute clicks x campaign median CPC, flag spend_imputed"
+4,ad_spend_daily,spend,Spend reported in USD,90,spend_eur = spend x monthly eur_per_usd
+5,sessions,utm_source,Case / spelling / alias variants,205764,"trim, lowercase, strip 'ads', alias map"
+6,sessions,utm_medium,Case / spelling / alias variants,224860,"trim, lowercase, alias map"
+7,sessions,utm_campaign,Case / spacing variants,18698,"trim, uppercase to match campaign_id"
+8,sessions,device,Case variants and 'desktop' label,18338,"lowercase, desktop -> web"
+9,sessions,country,Mix of ISO codes and full country names,34240,map names to ISO-2 codes
+10,sessions,user_id,"Sessions of internal TEST accounts (no session_id, visitor_id or landing page)",45,drop rows
+11,sessions,session_id,Exact duplicate rows,6341,drop_duplicates()
+12,users,device,Case variants and 'desktop' label,2359,"lowercase, desktop -> web"
+13,users,country,Mix of ISO codes and full country names,4511,map names to ISO-2 codes
+14,users,signup_ts,Day-first dates (DD/MM read as MM/DD),1626,parse each format explicitly
+15,users,user_id,Internal TEST accounts,45,drop rows
+16,users,user_id,Exact duplicate rows,282,drop_duplicates()
+17,users,signup_ts,Signup after data cutoff (30 Jun),1,drop rows
+18,users,onboarding_completed_ts,Timestamp after data cutoff (30 Jun),1,set to NaT (outcome not yet known)
+19,users,paywall_viewed_ts,Timestamp after data cutoff (30 Jun),1,set to NaT (outcome not yet known)
+20,users,trial_start_ts,Timestamp after data cutoff (30 Jun),2,set to NaT (outcome not yet known)
+21,users,paid_ts,Timestamp after data cutoff (30 Jun),6,set to NaT (outcome not yet known)
+22,users,trial_start_ts,Trial starts before paywall view (~2-2.5h offset),57,"keep, flag ts_order_issue; exclude from time metrics and A/B test"
+23,payments,payment_id,Exact duplicate rows,67,drop_duplicates()
+24,payments,user_id,Payments of internal TEST accounts,45,drop rows
+25,payments,payment_ts,Payment after data cutoff (30 Jun),6,drop rows
+26,payments,amount_eur,Discounted prices (20% off list),199,"keep (real revenue), flag is_discounted"
+27,experiment_assignments,user_id,Internal TEST accounts,11,drop rows
+28,experiment_assignments,variant,User assigned to both variants,141,"keep first assignment, flag multiple_assignments, exclude"
+29,experiment_assignments,user_id,Trial started before assignment (paywall-view offset),17,"flag via ts_order_issue, exclude"
+30,sessions,user_id,Signup session of a user removed from users (signup after cutoff),1,set user_id to NA (session kept as a visit)

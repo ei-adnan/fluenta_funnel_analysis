@@ -1,0 +1,17 @@
+campaign_id,campaign_name,channel,objective,start_date,end_date,daily_budget_eur
+C101,G_Brand_AlwaysOn,Google,conversion,2026-01-01,2026-06-30,80.0
+C102,G_NonBrand_DE_Core,Google,conversion,2026-01-01,2026-06-30,120.0
+C103,G_NonBrand_FR_ES,Google,conversion,2026-01-01,2026-06-30,80.0
+C104,G_PMax_Test,Google,conversion,2026-03-01,2026-05-15,20.0
+C201,META_Resolution_Jan,Meta,awareness,2026-01-01,2026-02-15,100.0
+C202,META_LAL_AllMarkets,Meta,conversion,2026-01-01,2026-06-30,110.0
+C203,META_Retarget_Visitors,Meta,retargeting,2026-01-15,2026-06-30,40.0
+C301,TT_Creator_Challenge,TikTok,awareness,2026-02-01,2026-04-30,70.0
+C302,TT_SparkAds_Spring,TikTok,conversion,2026-03-01,2026-06-30,80.0
+C303,TT_Vibes_v2,TikTok,conversion,2026-04-15,2026-06-30,80.0
+C401,YT_Preroll_Learning,YouTube,awareness,2026-01-01,2026-06-30,20.0
+C402,YT_Shorts_Test,YouTube,conversion,2026-03-15,2026-06-30,10.0
+C501,INF_Polyglot_Codes,Influencer,conversion,2026-01-01,2026-06-30,30.0
+C502,AFF_StudyBlogs,Influencer,conversion,2026-02-01,2026-06-30,20.0
+E001,CRM_Weekly_Newsletter,Email,retention,2026-01-01,2026-06-30,0.0
+E002,CRM_Winback,Email,retention,2026-01-01,2026-06-30,0.0

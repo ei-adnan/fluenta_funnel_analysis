@@ -1,0 +1,85 @@
+FLUENTA – POWER BI SETUP (paste in this order)
+=============================================
+
+STEP A. CALCULATED TABLES  (Modeling → New table)
+-------------------------------------------------
+Date =
+ADDCOLUMNS (
+    CALENDAR ( DATE ( 2026, 1, 1 ), DATE ( 2026, 6, 30 ) ),
+    "Month", FORMAT ( [Date], "YYYY-MM" ),
+    "Month Name", FORMAT ( [Date], "MMM" )
+)
+
+dim_channel =
+DISTINCT (
+    UNION ( DISTINCT ( fact_users[channel] ), DISTINCT ( fact_ad_spend[channel] ) )
+)
+
+
+STEP B. RELATIONSHIPS  (Model view → drag column onto column)
+-------------------------------------------------------------
+Date[Date]                 1 → *   fact_users[signup_date]
+Date[Date]                 1 → *   fact_ad_spend[date]
+dim_channel[channel]       1 → *   fact_users[channel]
+dim_channel[channel]       1 → *   fact_ad_spend[channel]
+dim_campaign[campaign_id]  1 → *   fact_ad_spend[campaign_id]
+fact_users[user_id]        1 → *   fact_payments[user_id]
+
+(Do NOT connect Date to fact_payments: it would create two paths and Power BI
+ would switch one off. Revenue is filtered through fact_users instead.)
+(Always use dim_channel[channel] in slicers and chart axes, never the channel
+ column of a fact table, so spend and users filter together.)
+
+
+STEP C. MEASURES  (create an empty table "_Measures", then New measure)
+-----------------------------------------------------------------------
+
+-- Funnel counts
+Signups        = COUNTROWS ( fact_users )
+Onboarded      = SUM ( fact_users[is_onboarded] )
+Paywall Views  = SUM ( fact_users[saw_paywall] )
+Trials         = SUM ( fact_users[started_trial] )
+Trials Known   = CALCULATE ( [Trials], fact_users[trial_outcome_known] = 1 )
+Payers         = SUM ( fact_users[is_paid] )
+
+-- Funnel rates  (format as %)
+Signup to Onboarding %  = DIVIDE ( [Onboarded], [Signups] )
+Onboarding to Paywall % = DIVIDE ( [Paywall Views], [Onboarded] )
+Paywall to Trial %      = DIVIDE ( [Trials], [Paywall Views] )
+Trial to Paid %         = DIVIDE ( [Payers], [Trials Known] )
+Signup to Paid %        = DIVIDE ( [Payers], [Signups] )
+
+-- Marketing  (format Spend/CPC/CPL/CAC as € currency, CTR as %)
+Spend        = SUM ( fact_ad_spend[spend_eur] )
+Impressions  = SUM ( fact_ad_spend[impressions] )
+Clicks       = SUM ( fact_ad_spend[clicks] )
+CTR          = DIVIDE ( [Clicks], [Impressions] )
+CPC          = DIVIDE ( [Spend], [Clicks] )
+CPL          = DIVIDE ( [Spend], [Signups] )
+CAC          = DIVIDE ( [Spend], [Payers] )
+
+-- Revenue  (format as € currency; ROAS as decimal 0.00)
+Revenue = CALCULATE ( SUM ( fact_payments[amount_eur] ), fact_payments[status] = "success" )
+ROAS    = DIVIDE ( [Revenue], [Spend] )
+
+-- LTV  (same assumptions as the memo: 73% monthly retention -> €37.27,
+--       annual €59.55 with no renewal, 3.9% refunds)
+Annual Share = DIVIDE ( CALCULATE ( [Payers], fact_users[plan] = "annual" ), [Payers] )
+LTV          = ( [Annual Share] * 59.55 + ( 1 - [Annual Share] ) * 37.27 ) * ( 1 - 0.039 )
+LTV to CAC   = DIVIDE ( [LTV], [CAC] )
+
+-- A/B test (use with fact_users[ab_variant] on the axis)
+AB Users            = CALCULATE ( [Signups], fact_users[in_ab_analysis] = 1 )
+AB Paywall to Trial = CALCULATE ( [Paywall to Trial %], fact_users[in_ab_analysis] = 1 )
+AB Trial to Paid    = CALCULATE ( [Trial to Paid %],    fact_users[in_ab_analysis] = 1 )
+AB Paywall to Paid  = CALCULATE ( DIVIDE ( [Payers], [Paywall Views] ), fact_users[in_ab_analysis] = 1 )
+
+
+STEP D. CHECK NUMBERS  (put these in a card or table; they must match your analysis)
+------------------------------------------------------------------------------------
+Signups            56,438
+Payers              6,010
+Paywall to Trial %   35.6%
+Spend             €118,234
+CAC  Google  €21.57 | TikTok  €80.55
+AB Paywall to Trial  control 35.2% | treatment 38.6%

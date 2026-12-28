@@ -1,0 +1,17 @@
+campaign_id,campaign_name,channel,objective,start_date,end_date,daily_budget_eur,is_paid
+C101,G_Brand_AlwaysOn,Google,conversion,2026-01-01 00:00:00,2026-06-30 00:00:00,80.0,True
+C102,G_NonBrand_DE_Core,Google,conversion,2026-01-01 00:00:00,2026-06-30 00:00:00,120.0,True
+C103,G_NonBrand_FR_ES,Google,conversion,2026-01-01 00:00:00,2026-06-30 00:00:00,80.0,True
+C104,G_PMax_Test,Google,conversion,2026-03-01 00:00:00,2026-05-15 00:00:00,20.0,True
+C201,META_Resolution_Jan,Meta,awareness,2026-01-01 00:00:00,2026-02-15 00:00:00,100.0,True
+C202,META_LAL_AllMarkets,Meta,conversion,2026-01-01 00:00:00,2026-06-30 00:00:00,110.0,True
+C203,META_Retarget_Visitors,Meta,retargeting,2026-01-15 00:00:00,2026-06-30 00:00:00,40.0,True
+C301,TT_Creator_Challenge,TikTok,awareness,2026-02-01 00:00:00,2026-04-30 00:00:00,70.0,True
+C302,TT_SparkAds_Spring,TikTok,conversion,2026-03-01 00:00:00,2026-06-30 00:00:00,80.0,True
+C303,TT_Vibes_v2,TikTok,conversion,2026-04-15 00:00:00,2026-06-30 00:00:00,80.0,True
+C401,YT_Preroll_Learning,YouTube,awareness,2026-01-01 00:00:00,2026-06-30 00:00:00,20.0,True
+C402,YT_Shorts_Test,YouTube,conversion,2026-03-15 00:00:00,2026-06-30 00:00:00,10.0,True
+C501,INF_Polyglot_Codes,Influencer,conversion,2026-01-01 00:00:00,2026-06-30 00:00:00,30.0,True
+C502,AFF_StudyBlogs,Influencer,conversion,2026-02-01 00:00:00,2026-06-30 00:00:00,20.0,True
+E001,CRM_Weekly_Newsletter,Email,retention,2026-01-01 00:00:00,2026-06-30 00:00:00,0.0,False
+E002,CRM_Winback,Email,retention,2026-01-01 00:00:00,2026-06-30 00:00:00,0.0,False

@@ -1,0 +1,10 @@
+# local database files (rebuilt by the notebooks)
+fluenta.duckdb
+fluenta.duckdb.wal
+*.duckdb
+*.duckdb.wal
+
+# macOS and Jupyter clutter
+.DS_Store
+.ipynb_checkpoints/
+__pycache__/
