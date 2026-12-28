@@ -6,8 +6,11 @@ Fluenta is a fictional language-learning app with a 7-day free trial, then €9.
 2. **Which marketing channels bring paying customers cost-efficiently?**
 3. **Should we launch a new paywall with customer reviews?** (A/B test)
 
-**Live case study (A/B test + dashboard):** https://ei-adnan.github.io/fluenta_funnel_analysis/ab-test-page/
-**Dashboard:** [`fluenta_dashboard.pdf`](data/powerbi/fluenta_dashboard.pdf) · [`fluenta_dashboard.pbix`](data/powerbi/fluenta_dashboard.pbix)
+**[Check out the live case study (A/B test + dashboard)](https://ei-adnan.github.io/fluenta_funnel_analysis/ab-test-page/)**
+---
+
+**Dashboard:**
+---
 
 ![Power BI channel performance page](ab-test-page/dashboard_channel.png)
 
@@ -44,24 +47,6 @@ Fluenta is a fictional language-learning app with a 7-day free trial, then €9.
 
 Python (pandas, numpy, statsmodels, scipy) · SQL (DuckDB) · Power BI (Power Query, data modelling, DAX) · HTML/CSS/JavaScript for the case study page
 
-## Repository structure
-
-```
-fluenta/
-├── data/
-│   ├── *.csv                   raw synthetic data (never edited)
-│   ├── data_dictionary.md
-│   ├── generate.py             script that generated the synthetic data
-│   ├── clean/                  cleaned tables + issues_log.csv
-│   └── powerbi/                model tables, theme, DAX list, .pbix, PDF
-├── notebooks/
-│   ├── 01_cleaning.ipynb
-│   ├── 02_analysis.ipynb
-│   ├── 03_ab_test.ipynb
-│   └── 04_powerbi_export.ipynb
-├── ab-test-page/               case study web page (GitHub Pages)
-└── docs/                       business brief
-```
 
 ## How to reproduce
 
@@ -83,4 +68,4 @@ Open `data/powerbi/fluenta_dashboard.pbix` in Power BI Desktop (Windows) to expl
 
 ---
 
-Built by **Adnan**, Data Analyst, Berlin · Portfolio project #3
+Built by **Adnan**, Data Analyst, Berlin
